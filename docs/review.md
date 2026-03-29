@@ -10,7 +10,7 @@ mode: auto-decide
 
 ## Summary
 
-All 7 requirements met. Architecture matches plan exactly. 6/6 tests pass. Ruff clean. No security issues. Two minor items examined and accepted with rationale.
+All 7 requirements met. Architecture matches plan exactly. 7/7 tests pass. Ruff clean. No security issues. Two minor items examined and accepted with rationale.
 
 ## Requirements Verification
 
@@ -30,15 +30,15 @@ Expected file structure from plan matches actual exactly:
 - `app.py` — single route
 - `templates/index.html` — full SPA (HTML + CSS + JS)
 - `requirements.txt` — Flask 3.1.0
-- `tests/test_app.py` — 6 tests
+- `tests/test_app.py` — 7 tests
 
 No extra or missing production files. Dependency graph: `app.py` → Flask → `templates/index.html`.
 
 ## Code Quality
 
-### `app.py` (12 lines)
+### `app.py` (27 lines)
 
-Minimal Flask app. Imports only what's used. `debug=True` guarded by `__name__` check. No issues.
+Minimal Flask app with security headers middleware. Imports only what's used. `debug=True` guarded by `__name__` check. No issues.
 
 ### `templates/index.html` — CSS (lines 7-155)
 
@@ -103,7 +103,7 @@ Minimal Flask app. Imports only what's used. `debug=True` guarded by `__name__` 
 
 ## Test Coverage
 
-6 tests, all passing:
+7 tests, all passing:
 
 | Test | Verifies |
 |------|----------|
@@ -113,6 +113,7 @@ Minimal Flask app. Imports only what's used. `debug=True` guarded by `__name__` 
 | `test_index_contains_inputs` | Input fields |
 | `test_index_contains_buttons` | All buttons |
 | `test_index_contains_default_time` | Default `00:00` |
+| `test_security_headers` | Security response headers |
 
 ## Performance
 

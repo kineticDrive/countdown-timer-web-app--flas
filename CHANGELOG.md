@@ -14,7 +14,7 @@ All notable changes to this project will be documented in this file.
 - Accessibility attributes: `aria-live="polite"`, `role="timer"`, `:focus-visible` outlines
 - Security headers on all responses (X-Content-Type-Options, X-Frame-Options, CSP)
 - 7 pytest unit tests for Flask route and DOM structure assertions
-- 44 Playwright browser tests covering state transitions, edge cases, critical path E2E flows, and regression tests
+- 48 Playwright browser tests covering state transitions, edge cases, critical path E2E flows, and regression tests
 - Project plan with CEO, Engineering, and Design reviews (`docs/plans/plan.md`, `docs/review.md`)
 - `requirements.txt` pinning Flask==3.1.0
 - `.gitignore` for Python, virtual environments, and build artifacts
