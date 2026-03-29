@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Countdown Timer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #1a1a2e;
+            color: #e0e0e0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .card {
+            background-color: #16213e;
+            border-radius: 16px;
+            padding: 48px 40px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            max-width: 400px;
+            margin: 16px;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 32px;
+            color: #a8b2d1;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        #timer-display {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 5rem;
+            font-weight: 700;
+            color: #ccd6f6;
+            margin-bottom: 32px;
+            letter-spacing: 0.05em;
+        }
+
+        #timer-display.paused {
+            opacity: 0.5;
+        }
+
+        #timer-display.finished {
+            color: #f44336;
+            animation: pulse 0.6s ease-in-out 3;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .inputs {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 32px;
+        }
+
+        .inputs label {
+            font-size: 1rem;
+            color: #8892b0;
+        }
+
+        .inputs input {
+            width: 72px;
+            padding: 10px 8px;
+            font-size: 1.2rem;
+            text-align: center;
+            border: 2px solid #2a2a4a;
+            border-radius: 8px;
+            background-color: #0f3460;
+            color: #ccd6f6;
+            transition: border-color 0.2s;
+        }
+
+        .inputs input:focus-visible {
+            outline: 2px solid #64ffda;
+            outline-offset: 2px;
+        }
+
+        .inputs input:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .inputs .separator {
+            font-size: 1.4rem;
+            color: #8892b0;
+            font-weight: 700;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        button {
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, opacity 0.2s, transform 0.1s;
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        button:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        #btn-start {
+            background-color: #4caf50;
+            color: #fff;
+        }
+
+        #btn-start:hover:not(:disabled) {
+            background-color: #43a047;
+        }
+
+        #btn-pause {
+            background-color: #ff9800;
+            color: #fff;
+        }
+
+        #btn-pause:hover:not(:disabled) {
+            background-color: #f57c00;
+        }
+
+        #btn-reset {
+            background-color: #f44336;
+            color: #fff;
+        }
+
+        #btn-reset:hover:not(:disabled) {
+            background-color: #e53935;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Countdown Timer</h1>
+
+        <div id="timer-display" aria-live="polite" role="timer">00:00</div>
+
+        <div class="inputs">
+            <div>
+                <label for="input-minutes">Min</label>
+                <input type="number" id="input-minutes" min="0" max="99" value="0">
+            </div>
+            <span class="separator">:</span>
+            <div>
+                <label for="input-seconds">Sec</label>
+                <input type="number" id="input-seconds" min="0" max="59" value="0">
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button id="btn-start" disabled>Start</button>
+            <button id="btn-pause" disabled>Pause</button>
+            <button id="btn-reset" disabled>Reset</button>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('timer-display');
+        const inputMinutes = document.getElementById('input-minutes');
+        const inputSeconds = document.getElementById('input-seconds');
+        const btnStart = document.getElementById('btn-start');
+        const btnPause = document.getElementById('btn-pause');
+        const btnReset = document.getElementById('btn-reset');
+
+        let state = 'idle'; // idle | running | paused
+        let remainingSeconds = 0;
+        let intervalId = null;
+
+        function formatTime(totalSeconds) {
+            const m = Math.floor(totalSeconds / 60);
+            const s = totalSeconds % 60;
+            return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        }
+
+        function clampInput(input, min, max) {
+            let v = parseInt(input.value, 10);
+            if (isNaN(v) || v < min) v = min;
+            if (v > max) v = max;
+            input.value = v;
+            return v;
+        }
+
+        function getDuration() {
+            const m = clampInput(inputMinutes, 0, 99);
+            const s = clampInput(inputSeconds, 0, 59);
+            return m * 60 + s;
+        }
+
+        function updateButtons() {
+            btnStart.disabled = state === 'running' || (state === 'idle' && getDuration() === 0);
+            btnPause.disabled = state !== 'running';
+            btnReset.disabled = state === 'idle' && getDuration() === 0 && remainingSeconds === 0;
+
+            inputMinutes.disabled = state !== 'idle';
+            inputSeconds.disabled = state !== 'idle';
+        }
+
+        function tick() {
+            remainingSeconds--;
+            display.textContent = formatTime(remainingSeconds);
+            if (remainingSeconds <= 0) {
+                clearInterval(intervalId);
+                intervalId = null;
+                state = 'idle';
+                display.classList.add('finished');
+                updateButtons();
+            }
+        }
+
+        btnStart.addEventListener('click', function () {
+            display.classList.remove('finished');
+            display.classList.remove('paused');
+            if (state === 'idle') {
+                remainingSeconds = getDuration();
+                if (remainingSeconds <= 0) return;
+                display.textContent = formatTime(remainingSeconds);
+            }
+            state = 'running';
+            intervalId = setInterval(tick, 1000);
+            updateButtons();
+        });
+
+        btnPause.addEventListener('click', function () {
+            if (state !== 'running') return;
+            clearInterval(intervalId);
+            intervalId = null;
+            state = 'paused';
+            display.classList.add('paused');
+            updateButtons();
+        });
+
+        btnReset.addEventListener('click', function () {
+            clearInterval(intervalId);
+            intervalId = null;
+            state = 'idle';
+            remainingSeconds = 0;
+            display.textContent = '00:00';
+            display.classList.remove('finished');
+            display.classList.remove('paused');
+            inputMinutes.value = 0;
+            inputSeconds.value = 0;
+            updateButtons();
+        });
+
+        inputMinutes.addEventListener('input', updateButtons);
+        inputSeconds.addEventListener('input', updateButtons);
+
+        updateButtons();
+    </script>
+</body>
+</html>
